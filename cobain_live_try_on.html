@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+    html body {
+      font-family: 'Montserrat', system-ui, sans-serif !important;
+      color: #fff !important;
+      background: radial-gradient(circle at 65% 30%, #60655d, #2c302b 55%, #191c19) fixed !important
+    }
+
+    html body header {
+      background: transparent !important;
+      border: 0 !important;
+      backdrop-filter: blur(14px)
+    }
+
+    html body h1 {
+      font-size: clamp(32px, 5vw, 56px) !important;
+      line-height: 1.08 !important;
+      font-weight: 800 !important;
+      color: #fff !important;
+      margin-bottom: 10px
+    }
+
+    html body [class*="text-slate-"],
+    html body [class*="text-indigo-"] {
+      color: #e3e6e0 !important
+    }
+
+    html body .bg-white,
+    html body [class*="bg-white/"],
+    html body .bg-slate-100,
+    html body .bg-slate-50,
+    html body .bg-amber-50 {
+      background-color: rgba(255, 255, 255, .07) !important;
+      border-color: rgba(255, 255, 255, .18) !important
+    }
+
+    html body .source-btn.bg-white,
+    html body .pose-preset-btn.bg-slate-900,
+    html body #btnMode2D.bg-slate-900,
+    html body #btnMode3D.bg-violet-600,
+    html body #btnExportPNG,
+    html body #btnQuickCamera {
+      background: #fff !important;
+      border-radius: 99px
+    }
+
+    html body .source-btn.bg-white,
+    html body .source-btn.bg-white *,
+    html body .pose-preset-btn.bg-slate-900,
+    html body #btnMode2D.bg-slate-900,
+    html body #btnMode3D.bg-violet-600,
+    html body #btnExportPNG,
+    html body #btnExportPNG *,
+    html body #btnQuickCamera,
+    html body #btnQuickCamera * {
+      color: #191c19 !important
+    }
+
+    html body #btnToggleSkeleton.bg-indigo-600 {
+      background: #4f46e5 !important
+    }
+
+    html body button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px
+    }
+
+    html body button[class*="hover:bg-slate"]:not(.bg-white):not(.bg-slate-900):hover {
+      background: rgba(255, 255, 255, .18) !important
+    }
+
+    html body main>.grid {
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch
+    }
+
+    html body main>.grid>section {
+      order: 1 !important;
+      min-width: 0
+    }
+
+    html body main>.grid>aside {
+      order: 2 !important;
+      min-width: 0;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important
+    }
+
+    html body #dropZoneViewport {
+      width: 100%;
+      max-width: calc(74vh * 1.6);
+      margin: 0 auto;
+      background: #222621 !important;
+      border: 0 !important;
+      border-radius: 28px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, .4) !important
+    }
+
+    html body #dropZoneViewport [class*="bg-white/"] {
+      background-color: rgba(25, 28, 25, .85) !important
+    }
+
+    html body #dropZoneViewport:has(#mannequinControlsBar:not(.hidden)) #baseCanvas {
+      filter: grayscale(1) sepia(.3) hue-rotate(50deg)
+    }
+
+    html body #catalog2DGrid,
+    html body #catalog3DGrid {
+      display: flex !important;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding: 14px 4px
+    }
+
+    html body #catalog2DGrid>* {
+      flex: 0 0 170px;
+      scroll-snap-align: center;
+      border-radius: 24px;
+      transition: transform .25s
+    }
+
+    html body #catalog3DGrid>* {
+      flex: 0 0 250px;
+      scroll-snap-align: center;
+      background: rgba(255, 255, 255, .07) !important;
+      border-color: rgba(255, 255, 255, .18) !important
+    }
+
+    html body #catalog2DGrid>.ring-2,
+    html body #catalog3DGrid>.bg-violet-50 {
+      background: rgba(255, 255, 255, .18) !important;
+      border-color: #fff !important;
+      transform: translateY(-8px)
+    }
+
+    html body #catalog2DGrid>* .bg-slate-50 {
+      height: 120px;
+      border-radius: 18px;
+      background: radial-gradient(circle, #d9dcd5, #8b9086) !important
+    }
+
+    html body #catalog2DGrid img {
+      height: 100px !important;
+      filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .4))
+    }
+
+    html body ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html body #catalog2DGrid>* {
+        transition: none
+      }
+    }
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cobain · Live Try-On</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <!-- MediaPipe Pose (33 landmarks + segmentation mask) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #E2E8F0;
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #4F46E5;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    .drop-active {
+      outline: 3px dashed #4F46E5;
+      outline-offset: -6px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col overflow-x-hidden select-none">
+
+  <!-- TOP MINIMAL HEADER -->
+  <header class="border-b border-slate-200 bg-white/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold tracking-tight text-slate-900">Cobain · Live Try-On</span>
+          <span
+            class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 hidden sm:inline">AI
+            Pose + 2D/3D</span>
+        </div>
+      </div>
+
+      <!-- Source Switcher -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="btnSourceMannequin"
+          class="source-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm">
+          <i data-lucide="accessibility" class="w-3.5 h-3.5"></i>
+          <span>Manekin</span>
+        </button>
+        <button id="btnSourceWebcam"
+          class="source-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          <span>Kamera</span>
+        </button>
+        <button id="btnSourcePhoto"
+          class="source-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900">
+          <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+          <span>Foto</span>
+        </button>
+        <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btnMode2D"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm">2D</button>
+          <button id="btnMode3D"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">3D</button>
+        </div>
+
+        <button id="btnToggleCalibration"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Kalibrasi</span>
+        </button>
+
+        <button id="btnToggleSkeleton" title="Titik Sendi (33 Landmarks)"
+          class="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+          <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btnMirror" title="Cerminkan Kamera"
+          class="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-indigo-600 transition">
+          <i data-lucide="flip-horizontal-2" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btnExportPNG"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ekspor PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 flex flex-col gap-4">
+
+    <!-- Hero Instruction + Tip Banner (matching reference video) -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Seret baju ke badanmu.</h1>
+        <div
+          class="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-600 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-lg">
+          <span class="text-amber-500 font-bold">⚡</span>
+          <span>Biar paling pas: lepas jaket tebal atau outer dulu, lalu seret atau klik baju.</span>
+        </div>
+      </div>
+
+      <!-- Color Swatches -->
+      <div
+        class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 self-start sm:self-auto">
+        <span class="text-[11px] font-medium text-slate-500">Warna:</span>
+        <div class="flex items-center gap-1.5" id="swatchContainer"></div>
+        <button id="btnResetTint"
+          class="text-[11px] font-medium text-indigo-600 hover:text-indigo-500 ml-1">Reset</button>
+      </div>
+    </div>
+
+    <!-- Workspace Grid: Left Catalog + Right Large Viewport -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT SIDEBAR: DRAG-AND-DROP WARDROBE CATALOG -->
+      <aside
+        class="lg:col-span-4 xl:col-span-3 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-col gap-3 order-2 lg:order-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500" id="catalogTitle">Koleksi Baju
+            (2D)</span>
+          <span class="text-[11px] text-slate-400">Seret / Klik</span>
+        </div>
+
+        <!-- 2D Grid -->
+        <div id="catalog2DSection" class="flex flex-col gap-3">
+          <div id="catalog2DGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5"></div>
+
+          <!-- Upload Custom 2D -->
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-700">Unggah Desain Kustom</span>
+              <span class="text-[10px] text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-medium">Auto-BG</span>
+            </div>
+            <label for="custom2DUpload"
+              class="cursor-pointer flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Pilih PNG / SVG / JPG</span>
+            </label>
+            <input id="custom2DUpload" type="file" accept="image/*,.svg" class="hidden" />
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkAutoRemoveBg" type="checkbox" checked
+                  class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Hapus Latar</span>
+              </label>
+              <span id="bgThresholdVal" class="font-mono">38</span>
+            </div>
+            <input id="sliderBgThreshold" type="range" min="10" max="90" value="38" class="w-full" />
+          </div>
+        </div>
+
+        <!-- 3D Grid -->
+        <div id="catalog3DSection" class="hidden flex-col gap-3">
+          <div id="catalog3DGrid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2"></div>
+
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-700">Unggah Model 3D</span>
+              <span class="text-[10px] text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded font-medium">.GLB /
+                .GLTF</span>
+            </div>
+            <label for="custom3DUpload"
+              class="cursor-pointer flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition">
+              <i data-lucide="box" class="w-3.5 h-3.5 text-violet-600"></i>
+              <span>Muat File .glb / .gltf</span>
+            </label>
+            <input id="custom3DUpload" type="file" accept=".glb,.gltf" class="hidden" />
+            <p id="custom3DStatus" class="text-[11px] text-slate-500">Model 3D tersinkronisasi dengan torso.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN STAGE: LIVE TRY-ON VIEWPORT -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 order-1 lg:order-2">
+
+        <!-- Drop-Target Viewport -->
+        <div id="dropZoneViewport"
+          class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-slate-900 border border-slate-200 rounded-2xl overflow-hidden shadow-lg transition-all">
+          <video id="webcamVideo" playsinline muted class="hidden"></video>
+
+          <!-- Layer 1: Base Scene -->
+          <canvas id="baseCanvas" class="absolute inset-0 w-full h-full object-contain"></canvas>
+          <!-- Layer 2A: 2D Mesh Warping -->
+          <canvas id="garment2DCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <!-- Layer 2B: 3D Three.js -->
+          <canvas id="three3DCanvas" class="absolute inset-0 w-full h-full pointer-events-none hidden"></canvas>
+          <!-- Layer 3: Foreground Arm Occlusion + Skeleton -->
+          <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+          <!-- Drag-Over Hint Overlay -->
+          <div id="dragOverlayHint"
+            class="hidden absolute inset-0 bg-indigo-600/20 backdrop-blur-[2px] flex items-center justify-center pointer-events-none z-20">
+            <div
+              class="px-5 py-3 rounded-2xl bg-white/95 shadow-xl border border-indigo-200 text-sm font-semibold text-indigo-700 flex items-center gap-2">
+              <i data-lucide="shirt" class="w-4 h-4"></i>
+              <span>Lepaskan baju di badanmu untuk mencoba!</span>
+            </div>
+          </div>
+
+          <!-- AI Fitting Shimmer Pill (shown briefly on drop/switch like in video) -->
+          <div id="aiGeneratingBadge"
+            class="hidden absolute top-14 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md shadow-lg border border-indigo-200 text-xs font-semibold text-indigo-700 flex items-center gap-2 z-20">
+            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+            <span>AI Fitting &amp; Drape...</span>
+          </div>
+
+          <!-- Top-Left Live Status Pill -->
+          <div class="absolute top-3 left-3 flex items-center gap-1.5 pointer-events-none">
+            <div
+              class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-slate-200/80 text-[11px] font-semibold text-slate-800">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="statusText">Manekin Studio</span>
+            </div>
+            <div class="px-2 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-[11px] font-mono text-white">
+              <span id="fpsCounter">60</span> FPS
+            </div>
+          </div>
+
+          <!-- Top-Right Light Telemetry -->
+          <div
+            class="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-slate-200/80 text-[11px] font-medium text-slate-700 pointer-events-none">
+            <i data-lucide="sun-medium" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span id="lightTelemetry">Cahaya 82% · 5400K</span>
+          </div>
+
+          <!-- Bottom-Center Mannequin Pose Presets -->
+          <div id="mannequinControlsBar"
+            class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-1 rounded-xl bg-white/90 backdrop-blur-md border border-slate-200 shadow-md max-w-[95%] overflow-x-auto">
+            <span
+              class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1.5 hidden sm:inline">Pose:</span>
+            <button data-pose="natural"
+              class="pose-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white whitespace-nowrap">Natural</button>
+            <button data-pose="sway"
+              class="pose-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap">Gerak
+              Dinamis</button>
+            <button data-pose="frontArm"
+              class="pose-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap">Tangan
+              di Dada</button>
+            <button data-pose="tpose"
+              class="pose-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap">T-Pose</button>
+          </div>
+
+          <!-- Loading Banner -->
+          <div id="viewportBanner"
+            class="hidden absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center gap-3 z-30">
+            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+              <i data-lucide="loader-2" class="w-5 h-5 text-white animate-spin"></i>
+            </div>
+            <p id="viewportBannerText" class="text-sm font-medium text-white max-w-sm">Menginisialisasi MediaPipe
+              Pose...</p>
+          </div>
+        </div>
+
+        <!-- Bottom Active Outfit Bar (just like the bottom card in the video!) -->
+        <div
+          class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="activeThumbWrap"
+              class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="activeGarmentName" class="text-sm font-bold text-slate-900">Kaos</span>
+                <span id="activeGarmentStatus"
+                  class="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Dipakai</span>
+              </div>
+              <p class="text-[11px] text-slate-500" id="activeGarmentMeta">One-Euro Filter Aktif · Drape &amp;
+                Pencahayaan Otomatis</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnRemoveOutfit"
+              class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 transition">
+              Lepas Baju
+            </button>
+            <button id="btnQuickCamera"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i>
+              <span>Buka Kamera</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Calibration & Physics Drawer -->
+        <div id="calibrationDrawer"
+          class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kalibrasi Ukuran &amp;
+                Posisi</span>
+              <button id="btnResetCalibration"
+                class="text-xs font-medium text-indigo-600 hover:text-indigo-500">Reset</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600">Skala</span><span id="valScale"
+                    class="font-mono text-slate-900">1.00x</span></div>
+                <input id="sliderScale" type="range" min="0.70" max="1.45" step="0.01" value="1.00" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600">Lebar Bahu</span><span
+                    id="valShoulderWidth" class="font-mono text-slate-900">1.00x</span></div>
+                <input id="sliderShoulderWidth" type="range" min="0.75" max="1.35" step="0.01" value="1.00"
+                  class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600">Panjang</span><span
+                    id="valLength" class="font-mono text-slate-900">1.00x</span></div>
+                <input id="sliderLength" type="range" min="0.75" max="1.35" step="0.01" value="1.00" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600">Offset Y</span><span
+                    id="valOffsetY" class="font-mono text-slate-900">0</span></div>
+                <input id="sliderOffsetY" type="range" min="-60" max="60" step="1" value="0" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Fisika Kain, Cahaya &amp; Filter
+              1€</span>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600">Drape</span><span id="valDrape"
+                    class="font-mono text-slate-900">75%</span></div>
+                <input id="sliderDrape" type="range" min="0" max="100" step="1" value="75" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs"><span class="text-slate-600">Smoothness</span><span
+                    id="valSmooth" class="font-mono text-slate-900">1.2</span></div>
+                <input id="sliderSmooth" type="range" min="0.2" max="3.5" step="0.1" value="1.2" class="w-full" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-700">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkAutoLight" type="checkbox" checked
+                  class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Cahaya Otomatis</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkOcclusion" type="checkbox" checked
+                  class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Arm Occlusion</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkCollarCut" type="checkbox" checked
+                  class="rounded border-slate-300 text-indigo-600 focus:ring-0" />
+                <span>Kerah Anatomis</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN APPLICATION ES MODULE -->
+  <script type="module">
+    let THREE = null;
+    let GLTFLoader = null;
+
+    // =========================================================================
+    // 1. ONE-EURO FILTER (Casiez et al., 2012)
+    // =========================================================================
+    class LowPassFilter {
+      constructor(alpha, initval = 0) {
+        this.y = initval; this.s = initval; this.initialized = false;
+        this.setAlpha(alpha);
+      }
+      setAlpha(alpha) { this.alpha = Math.max(0.0001, Math.min(1.0, alpha)); }
+      filter(value) {
+        if (!this.initialized) { this.s = value; this.initialized = true; }
+        else { this.s = this.alpha * value + (1.0 - this.alpha) * this.s; }
+        this.y = value;
+        return this.s;
+      }
+      lastValue() { return this.y; }
+    }
+
+    class OneEuroFilter {
+      constructor(freq = 30, minCutoff = 1.2, beta = 0.02, dCutoff = 1.0) {
+        this.freq = freq; this.minCutoff = minCutoff; this.beta = beta; this.dCutoff = dCutoff;
+        this.x = new LowPassFilter(this.alpha(minCutoff));
+        this.dx = new LowPassFilter(this.alpha(dCutoff));
+        this.lastTime = null;
+      }
+      alpha(cutoff) {
+        const te = 1.0 / Math.max(1, this.freq);
+        const tau = 1.0 / (2 * Math.PI * Math.max(0.001, cutoff));
+        return 1.0 / (1.0 + tau / te);
+      }
+      filter(value, timestampMs = performance.now()) {
+        if (this.lastTime !== null && timestampMs > this.lastTime) {
+          const dt = (timestampMs - this.lastTime) / 1000.0;
+          if (dt > 0.0005 && dt < 1.0) this.freq = 1.0 / dt;
+        }
+        this.lastTime = timestampMs;
+        const prev = this.x.initialized ? this.x.lastValue() : value;
+        const dValue = (value - prev) * this.freq;
+        this.dx.setAlpha(this.alpha(this.dCutoff));
+        const edValue = this.dx.filter(dValue);
+        const cutoff = this.minCutoff + this.beta * Math.abs(edValue);
+        this.x.setAlpha(this.alpha(cutoff));
+        return this.x.filter(value);
+      }
+      reset() { this.x.initialized = false; this.dx.initialized = false; this.lastTime = null; }
+    }
+
+    class PoseLandmarkSmoother {
+      constructor(count = 33) {
+        this.filters = Array.from({ length: count }, () => ({
+          x: new OneEuroFilter(30, 1.2, 0.025, 1.0),
+          y: new OneEuroFilter(30, 1.2, 0.025, 1.0),
+          z: new OneEuroFilter(30, 1.0, 0.015, 1.0),
+        }));
+      }
+      setMinCutoff(val) {
+        for (const f of this.filters) {
+          f.x.minCutoff = val; f.y.minCutoff = val; f.z.minCutoff = Math.max(0.2, val * 0.85);
+        }
+      }
+      reset() { for (const f of this.filters) { f.x.reset(); f.y.reset(); f.z.reset(); } }
+      smooth(landmarks, timestampMs) {
+        if (!landmarks) return null;
+        return landmarks.map((lm, i) => {
+          if (!this.filters[i]) return { ...lm };
+          return {
+            x: this.filters[i].x.filter(lm.x, timestampMs),
+            y: this.filters[i].y.filter(lm.y, timestampMs),
+            z: this.filters[i].z.filter(lm.z || 0, timestampMs),
+            visibility: lm.visibility ?? 1.0
+          };
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. STATE & CATALOG (MATCHING VIDEO WARDROBE)
+    // =========================================================================
+    const state = {
+      sourceMode: 'mannequin',
+      renderMode: '2d',
+      mannequinPose: 'natural',
+      showSkeleton: false,
+      mirrorWebcam: true,
+      selected2DId: 'crewneck',
+      selected3DId: '3d-tee',
+      tintColor: null,
+      calibration: {
+        scale: 1.0,
+        shoulderWidth: 1.0,
+        length: 1.0,
+        offsetX: 0,
+        offsetY: 0,
+        drapeIntensity: 0.75,
+        aoIntensity: 0.70,
+        minCutoff: 1.2,
+        autoLight: true,
+        armOcclusion: true,
+        collarCutout: true,
+        autoRemoveBg: true,
+        bgThreshold: 38
+      },
+      ambientLight: { brightness: 0.82, tempK: 5400, r: 255, g: 252, b: 245 },
+      landmarks: null,
+      uploadedPhotoImg: null,
+      webcamStream: null,
+      poseBusy: false,
+      lastFrameTime: performance.now(),
+      fps: 60,
+      frameCounter: 0
+    };
+
+    const CATALOG_2D = [
+      { id: 'hoodie', name: 'Hoodie', color: '#1E293B', accent: '#64748B', collar: 'hoodie', style: 'hoodie', longSleeve: true },
+      { id: 'crewneck', name: 'Crewneck', color: '#CBD5E1', accent: '#2563EB', collar: 'crew', style: 'crewneck', longSleeve: true },
+      { id: 'bomber', name: 'Bomber', color: '#1F2937', accent: '#D4AF37', collar: 'jacket', style: 'jacket', longSleeve: true },
+      { id: 'blazer', name: 'Blazer', color: '#1E3A8A', accent: '#93C5FD', collar: 'vneck', style: 'blazer', longSleeve: true },
+      { id: 'polo', name: 'Polo', color: '#1D4ED8', accent: '#FFFFFF', collar: 'shirt', style: 'shirt', longSleeve: false },
+      { id: 'kaos', name: 'Kaos', color: '#2563EB', accent: '#DBEAFE', collar: 'crew', style: 'tee', longSleeve: false },
+      { id: 'jaket', name: 'Jaket', color: '#0F172A', accent: '#38BDF8', collar: 'hoodie', style: 'jacket', longSleeve: true },
+      { id: 'jas-hujan', name: 'Jas Hujan', color: '#EAB308', accent: '#854D0E', collar: 'hoodie', style: 'raincoat', longSleeve: true }
+    ];
+
+    const CATALOG_3D = [
+      { id: '3d-tee', name: '3D Essential Tee', tag: 'Procedural PBR', color: '#2563EB', type: 'tee' },
+      { id: '3d-jacket', name: '3D Bomber Jacket', tag: 'Layered Mesh', color: '#1E293B', type: 'jacket' },
+      { id: '3d-hoodie', name: '3D Jas Hujan / Hoodie', tag: 'Soft Drape', color: '#EAB308', type: 'hoodie' }
+    ];
+
+    const COLOR_SWATCHES = [
+      { name: 'Blue', hex: '#2563EB' },
+      { name: 'Charcoal', hex: '#1F2937' },
+      { name: 'Yellow', hex: '#EAB308' },
+      { name: 'Emerald', hex: '#059669' },
+      { name: 'Heather', hex: '#CBD5E1' }
+    ];
+
+    // =========================================================================
+    // 3. DOM ELEMENTS
+    // =========================================================================
+    const el = {
+      dropZoneViewport: document.getElementById('dropZoneViewport'),
+      dragOverlayHint: document.getElementById('dragOverlayHint'),
+      aiGeneratingBadge: document.getElementById('aiGeneratingBadge'),
+      baseCanvas: document.getElementById('baseCanvas'),
+      garment2DCanvas: document.getElementById('garment2DCanvas'),
+      three3DCanvas: document.getElementById('three3DCanvas'),
+      overlayCanvas: document.getElementById('overlayCanvas'),
+      webcamVideo: document.getElementById('webcamVideo'),
+      btnSourceMannequin: document.getElementById('btnSourceMannequin'),
+      btnSourceWebcam: document.getElementById('btnSourceWebcam'),
+      btnSourcePhoto: document.getElementById('btnSourcePhoto'),
+      btnQuickCamera: document.getElementById('btnQuickCamera'),
+      photoUploadInput: document.getElementById('photoUploadInput'),
+      btnMode2D: document.getElementById('btnMode2D'),
+      btnMode3D: document.getElementById('btnMode3D'),
+      btnToggleCalibration: document.getElementById('btnToggleCalibration'),
+      calibrationDrawer: document.getElementById('calibrationDrawer'),
+      btnToggleSkeleton: document.getElementById('btnToggleSkeleton'),
+      btnMirror: document.getElementById('btnMirror'),
+      btnExportPNG: document.getElementById('btnExportPNG'),
+      catalogTitle: document.getElementById('catalogTitle'),
+      catalog2DSection: document.getElementById('catalog2DSection'),
+      catalog3DSection: document.getElementById('catalog3DSection'),
+      catalog2DGrid: document.getElementById('catalog2DGrid'),
+      catalog3DGrid: document.getElementById('catalog3DGrid'),
+      custom2DUpload: document.getElementById('custom2DUpload'),
+      chkAutoRemoveBg: document.getElementById('chkAutoRemoveBg'),
+      sliderBgThreshold: document.getElementById('sliderBgThreshold'),
+      bgThresholdVal: document.getElementById('bgThresholdVal'),
+      custom3DUpload: document.getElementById('custom3DUpload'),
+      custom3DStatus: document.getElementById('custom3DStatus'),
+      swatchContainer: document.getElementById('swatchContainer'),
+      btnResetTint: document.getElementById('btnResetTint'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      fpsCounter: document.getElementById('fpsCounter'),
+      lightTelemetry: document.getElementById('lightTelemetry'),
+      mannequinControlsBar: document.getElementById('mannequinControlsBar'),
+      viewportBanner: document.getElementById('viewportBanner'),
+      viewportBannerText: document.getElementById('viewportBannerText'),
+      activeThumbWrap: document.getElementById('activeThumbWrap'),
+      activeGarmentName: document.getElementById('activeGarmentName'),
+      activeGarmentStatus: document.getElementById('activeGarmentStatus'),
+      btnRemoveOutfit: document.getElementById('btnRemoveOutfit'),
+      btnResetCalibration: document.getElementById('btnResetCalibration'),
+      sliderScale: document.getElementById('sliderScale'),
+      sliderShoulderWidth: document.getElementById('sliderShoulderWidth'),
+      sliderLength: document.getElementById('sliderLength'),
+      sliderOffsetY: document.getElementById('sliderOffsetY'),
+      sliderDrape: document.getElementById('sliderDrape'),
+      sliderSmooth: document.getElementById('sliderSmooth'),
+      valScale: document.getElementById('valScale'),
+      valShoulderWidth: document.getElementById('valShoulderWidth'),
+      valLength: document.getElementById('valLength'),
+      valOffsetY: document.getElementById('valOffsetY'),
+      valDrape: document.getElementById('valDrape'),
+      valSmooth: document.getElementById('valSmooth'),
+      chkAutoLight: document.getElementById('chkAutoLight'),
+      chkOcclusion: document.getElementById('chkOcclusion'),
+      chkCollarCut: document.getElementById('chkCollarCut'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    const baseCtx = el.baseCanvas.getContext('2d', { willReadFrequently: true });
+    const g2dCtx = el.garment2DCanvas.getContext('2d');
+    const ovlCtx = el.overlayCanvas.getContext('2d');
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warn: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = message;
+      el.toastContainer.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 3000);
+    }
+
+    function triggerAIFittingPulse() {
+      el.aiGeneratingBadge.classList.remove('hidden');
+      clearTimeout(triggerAIFittingPulse._t);
+      triggerAIFittingPulse._t = setTimeout(() => {
+        el.aiGeneratingBadge.classList.add('hidden');
+      }, 650);
+    }
+
+    // =========================================================================
+    // 4. PROCEDURAL 2D GARMENT GENERATOR & AUTO BACKGROUND REMOVAL
+    // =========================================================================
+    const garment2DCache = new Map();
+    let custom2DRawImage = null;
+
+    function createProceduralGarmentCanvas(item, tintOverride = null) {
+      const W = 512, H = 560;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const baseColor = tintOverride || item.color;
+
+      const shadeColor = (hex, pct) => {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const amt = Math.round(2.55 * pct);
+        const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+        const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+        const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+        return `rgb(${R},${G},${B})`;
+      };
+
+      const drawGarmentShape = () => {
+        ctx.beginPath();
+        ctx.moveTo(12, 165);
+        ctx.lineTo(118, 72);
+        ctx.lineTo(195, 48);
+        if (item.collar === 'vneck') {
+          ctx.lineTo(256, 145);
+          ctx.lineTo(317, 48);
+        } else {
+          ctx.quadraticCurveTo(256, 108, 317, 48);
+        }
+        ctx.lineTo(394, 72);
+        ctx.lineTo(500, 165);
+        ctx.lineTo(465, 255);
+        ctx.lineTo(394, 210);
+        ctx.lineTo(386, 515);
+        ctx.quadraticCurveTo(256, 535, 126, 515);
+        ctx.lineTo(118, 210);
+        ctx.lineTo(47, 255);
+        ctx.closePath();
+      };
+
+      ctx.save();
+      drawGarmentShape();
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, 40, W, H);
+      grad.addColorStop(0, shadeColor(baseColor, 10));
+      grad.addColorStop(0.5, baseColor);
+      grad.addColorStop(1, shadeColor(baseColor, -14));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+
+      if (item.style === 'crewneck') {
+        // Bold geometric chest logo like in the TikTok video
+        ctx.fillStyle = item.accent;
+        ctx.fillRect(238, 175, 36, 92);
+        ctx.fillRect(210, 204, 92, 34);
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('COBAIN', 256, 305);
+      } else if (item.style === 'shirt' || item.style === 'jacket' || item.style === 'blazer' || item.style === 'raincoat') {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.fillRect(253, 85, 6, 440);
+        if (item.style === 'blazer') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(220, 62); ctx.lineTo(256, 155); ctx.lineTo(292, 62);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1D4ED8';
+          ctx.beginPath();
+          ctx.moveTo(250, 78); ctx.lineTo(262, 78); ctx.lineTo(256, 165);
+          ctx.closePath(); ctx.fill();
+        }
+        if (item.style === 'raincoat') {
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          ctx.fillRect(150, 320, 72, 60);
+          ctx.fillRect(290, 320, 72, 60);
+        }
+      } else if (item.style === 'hoodie') {
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.moveTo(180, 355); ctx.lineTo(332, 355); ctx.lineTo(355, 465); ctx.lineTo(157, 465);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#E5E7EB'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(234, 92); ctx.lineTo(230, 195);
+        ctx.moveTo(278, 92); ctx.lineTo(282, 195); ctx.stroke();
+      } else if (item.style === 'tee') {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('STUDIO', 256, 215);
+      }
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 6;
+      drawGarmentShape();
+      ctx.stroke();
+      ctx.restore();
+      return c;
+    }
+
+    function removeBackgroundAuto(img, threshold = 38) {
+      const W = 512, H = 560;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, W, H);
+      if (!state.calibration.autoRemoveBg) return c;
+      const imgData = ctx.getImageData(0, 0, W, H);
+      const d = imgData.data;
+      const corners = [0, (W - 1) * 4, (H - 1) * W * 4, ((H - 1) * W + (W - 1)) * 4];
+      let bgR = 0, bgG = 0, bgB = 0, bgA = 0;
+      for (const idx of corners) { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; bgA += d[idx + 3]; }
+      bgR /= 4; bgG /= 4; bgB /= 4; bgA /= 4;
+      if (bgA < 30) return c;
+      const thr = threshold, soft = thr + 18;
+      for (let i = 0; i < d.length; i += 4) {
+        const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+        if (dist < thr) d[i + 3] = 0;
+        else if (dist < soft) d[i + 3] = Math.round(((dist - thr) / (soft - thr)) * d[i + 3]);
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return c;
+    }
+
+    function getActive2DTexture() {
+      if (!state.selected2DId) return null;
+      if (state.selected2DId === 'custom' && custom2DRawImage) {
+        const key = `custom-${state.calibration.autoRemoveBg}-${state.calibration.bgThreshold}`;
+        if (!garment2DCache.has(key)) garment2DCache.set(key, removeBackgroundAuto(custom2DRawImage, state.calibration.bgThreshold));
+        return garment2DCache.get(key);
+      }
+      const item = CATALOG_2D.find(g => g.id === state.selected2DId) || CATALOG_2D[0];
+      const key = `${item.id}-${state.tintColor || 'default'}`;
+      if (!garment2DCache.has(key)) garment2DCache.set(key, createProceduralGarmentCanvas(item, state.tintColor));
+      return garment2DCache.get(key);
+    }
+
+    // =========================================================================
+    // 5. STUDIO MANNEQUIN & 33 LANDMARKS
+    // =========================================================================
+    function generateMannequinPose(tSec, poseType) {
+      const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1.0 }));
+      const breathe = Math.sin(tSec * 2.1) * 0.004;
+      let swayX = 0, shoulderTilt = 0, yawZ = 0;
+      if (poseType === 'sway') {
+        swayX = Math.sin(tSec * 1.4) * 0.03;
+        shoulderTilt = Math.sin(tSec * 1.4) * 0.025;
+        yawZ = Math.sin(tSec * 1.1) * 0.14;
+      }
+      const cx = 0.5 + swayX, headY = 0.21 + breathe, shY = 0.34 + breathe, hipY = 0.64 + breathe * 0.5;
+      const shHalfW = 0.125 * (1 - Math.abs(yawZ) * 0.35), hipHalfW = 0.092;
+
+      lm[0] = { x: cx, y: headY, z: -0.08, visibility: 1 };
+      lm[11] = { x: cx + shHalfW, y: shY - shoulderTilt, z: yawZ, visibility: 1 };
+      lm[12] = { x: cx - shHalfW, y: shY + shoulderTilt, z: -yawZ, visibility: 1 };
+      lm[23] = { x: cx + hipHalfW, y: hipY, z: yawZ * 0.4, visibility: 1 };
+      lm[24] = { x: cx - hipHalfW, y: hipY, z: -yawZ * 0.4, visibility: 1 };
+
+      if (poseType === 'tpose') {
+        lm[13] = { x: cx + 0.23, y: shY + 0.01, z: 0, visibility: 1 };
+        lm[15] = { x: cx + 0.34, y: shY + 0.01, z: -0.02, visibility: 1 };
+        lm[14] = { x: cx - 0.23, y: shY + 0.01, z: 0, visibility: 1 };
+        lm[16] = { x: cx - 0.34, y: shY + 0.01, z: -0.02, visibility: 1 };
+      } else if (poseType === 'frontArm') {
+        lm[13] = { x: cx + 0.16, y: shY + 0.15, z: 0.02, visibility: 1 };
+        lm[15] = { x: cx + 0.19, y: shY + 0.29, z: 0.01, visibility: 1 };
+        lm[14] = { x: cx - 0.15, y: shY + 0.14, z: -0.14, visibility: 1 };
+        lm[16] = { x: cx + 0.03 + Math.sin(tSec * 1.8) * 0.03, y: shY + 0.11, z: -0.28, visibility: 1 };
+      } else if (poseType === 'sway') {
+        const armWave = Math.sin(tSec * 1.4) * 0.04;
+        lm[13] = { x: cx + 0.17, y: shY + 0.14 + armWave, z: yawZ * 0.6, visibility: 1 };
+        lm[15] = { x: cx + 0.20, y: shY + 0.28 + armWave, z: -0.03, visibility: 1 };
+        lm[14] = { x: cx - 0.17, y: shY + 0.14 - armWave, z: -yawZ * 0.6, visibility: 1 };
+        lm[16] = { x: cx - 0.20, y: shY + 0.28 - armWave, z: -0.03, visibility: 1 };
+      } else {
+        lm[13] = { x: cx + 0.16, y: shY + 0.15, z: 0.01, visibility: 1 };
+        lm[15] = { x: cx + 0.18, y: shY + 0.30, z: -0.03, visibility: 1 };
+        lm[14] = { x: cx - 0.16, y: shY + 0.15, z: 0.01, visibility: 1 };
+        lm[16] = { x: cx - 0.18, y: shY + 0.30, z: -0.03, visibility: 1 };
+      }
+      lm[25] = { x: cx + 0.07, y: 0.82, z: 0, visibility: 1 };
+      lm[26] = { x: cx - 0.07, y: 0.82, z: 0, visibility: 1 };
+      lm[27] = { x: cx + 0.07, y: 0.96, z: 0, visibility: 1 };
+      lm[28] = { x: cx - 0.07, y: 0.96, z: 0, visibility: 1 };
+      return lm;
+    }
+
+    function drawStudioMannequin(ctx, W, H, lm) {
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.38, 40, W * 0.5, H * 0.5, W * 0.72);
+      bgGrad.addColorStop(0, '#2B3548');
+      bgGrad.addColorStop(0.55, '#192130');
+      bgGrad.addColorStop(1, '#0F1521');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const px = (i) => ({ x: lm[i].x * W, y: lm[i].y * H });
+      const p0 = px(0), p11 = px(11), p12 = px(12), p13 = px(13), p14 = px(14),
+        p15 = px(15), p16 = px(16), p23 = px(23), p24 = px(24), p25 = px(25), p26 = px(26);
+      const shMid = { x: (p11.x + p12.x) / 2, y: (p11.y + p12.y) / 2 };
+
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1E293B'; ctx.lineWidth = W * 0.056;
+      ctx.beginPath(); ctx.moveTo(p23.x, p23.y - 6); ctx.lineTo(p25.x, p25.y + 18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p24.x, p24.y - 6); ctx.lineTo(p26.x, p26.y + 18); ctx.stroke();
+
+      const torsoGrad = ctx.createLinearGradient(p12.x, p12.y, p11.x, p23.y);
+      torsoGrad.addColorStop(0, '#CBD5E1'); torsoGrad.addColorStop(0.5, '#94A3B8'); torsoGrad.addColorStop(1, '#64748B');
+      ctx.fillStyle = torsoGrad;
+      ctx.beginPath();
+      ctx.moveTo(p12.x - W * 0.012, p12.y + H * 0.01);
+      ctx.quadraticCurveTo(shMid.x, shMid.y - H * 0.025, p11.x + W * 0.012, p11.y + H * 0.01);
+      ctx.lineTo(p23.x + W * 0.008, p23.y); ctx.lineTo(p24.x - W * 0.008, p24.y);
+      ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = W * 0.040;
+      ctx.beginPath(); ctx.moveTo(shMid.x, shMid.y); ctx.lineTo(p0.x, p0.y + H * 0.03); ctx.stroke();
+
+      const headGrad = ctx.createRadialGradient(p0.x - 6, p0.y - 8, 4, p0.x, p0.y, W * 0.06);
+      headGrad.addColorStop(0, '#F8FAFC'); headGrad.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath(); ctx.ellipse(p0.x, p0.y, W * 0.044, H * 0.068, 0, 0, Math.PI * 2); ctx.fill();
+
+      const drawArm = (sh, elbow, wr) => {
+        ctx.strokeStyle = '#B8C4D4'; ctx.lineWidth = W * 0.040;
+        ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(elbow.x, elbow.y); ctx.stroke();
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = W * 0.032;
+        ctx.beginPath(); ctx.moveTo(elbow.x, elbow.y); ctx.lineTo(wr.x, wr.y); ctx.stroke();
+        ctx.fillStyle = '#E2E8F0'; ctx.beginPath(); ctx.arc(wr.x, wr.y, W * 0.020, 0, Math.PI * 2); ctx.fill();
+      };
+      drawArm(p11, p13, p15);
+      drawArm(p12, p14, p16);
+    }
+
+    // =========================================================================
+    // 6. MODE 2D MESH WARPING + DRAPE + AO + AUTO LIGHTING
+    // =========================================================================
+    function drawTexturedTriangle(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+      ctx.save();
+      const cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3;
+      const exp = (x, y) => {
+        const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1;
+        return [x + (dx / d) * 0.75, y + (dy / d) * 0.75];
+      };
+      const [ex0, ey0] = exp(x0, y0);
+      const [ex1, ey1] = exp(x1, y1);
+      const [ex2, ey2] = exp(x2, y2);
+      ctx.beginPath(); ctx.moveTo(ex0, ey0); ctx.lineTo(ex1, ey1); ctx.lineTo(ex2, ey2); ctx.closePath(); ctx.clip();
+
+      const denom = u0 * (v2 - v1) - u1 * v2 + u2 * v1 + (u1 - u2) * v0;
+      if (Math.abs(denom) < 1e-5) { ctx.restore(); return; }
+      const m11 = -(v0 * (x2 - x1) - v1 * x2 + v2 * x1 + (v1 - v2) * x0) / denom;
+      const m12 = (v1 * y2 + v0 * (y1 - y2) - v2 * y1 + (v2 - v1) * y0) / denom;
+      const m21 = (u0 * (x2 - x1) - u1 * x2 + u2 * x1 + (u1 - u2) * x0) / denom;
+      const m22 = -(u1 * y2 + u0 * (y1 - y2) - u2 * y1 + (u2 - u1) * y0) / denom;
+      const dx = (u0 * (v2 * x1 - v1 * x2) + v0 * (u1 * x2 - u2 * x1) + (u2 * v1 - u1 * v2) * x0) / denom;
+      const dy = (u0 * (v2 * y1 - v1 * y2) + v0 * (u1 * y2 - u2 * y1) + (u2 * v1 - u1 * v2) * y0) / denom;
+      ctx.transform(m11, m12, m21, m22, dx, dy);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+    }
+
+    function drawTexturedQuad(ctx, img, p0, p1, p2, p3, uv0, uv1, uv2, uv3) {
+      drawTexturedTriangle(ctx, img, p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, uv0.u, uv0.v, uv1.u, uv1.v, uv2.u, uv2.v);
+      drawTexturedTriangle(ctx, img, p0.x, p0.y, p2.x, p2.y, p3.x, p3.y, uv0.u, uv0.v, uv2.u, uv2.v, uv3.u, uv3.v);
+    }
+
+    function render2DMode(lm, W, H) {
+      g2dCtx.clearRect(0, 0, W, H);
+      if (!lm || !state.selected2DId) return;
+      const tex = getActive2DTexture();
+      if (!tex) return;
+      const tw = tex.width, th = tex.height;
+      const cal = state.calibration;
+
+      const pt = (idx) => ({ x: lm[idx].x * W + cal.offsetX, y: lm[idx].y * H + cal.offsetY, z: lm[idx].z || 0 });
+      const shL = pt(11), shR = pt(12), hipL = pt(23), hipR = pt(24), elL = pt(13), elR = pt(14), wrL = pt(15), wrR = pt(16);
+
+      const leftSh = shR.x < shL.x ? shR : shL;
+      const rightSh = shR.x < shL.x ? shL : shR;
+      const leftHip = hipR.x < hipL.x ? hipR : hipL;
+      const rightHip = hipR.x < hipL.x ? hipL : hipR;
+      const leftEl = shR.x < shL.x ? elR : elL;
+      const rightEl = shR.x < shL.x ? elL : elR;
+      const leftWr = shR.x < shL.x ? wrR : wrL;
+      const rightWr = shR.x < shL.x ? wrL : wrR;
+
+      const shMid = { x: (leftSh.x + rightSh.x) / 2, y: (leftSh.y + rightSh.y) / 2 };
+      const hipMid = { x: (leftHip.x + rightHip.x) / 2, y: (leftHip.y + rightHip.y) / 2 };
+      const shVec = { x: rightSh.x - leftSh.x, y: rightSh.y - leftSh.y };
+      const shWidth = Math.hypot(shVec.x, shVec.y);
+      const torsoH = Math.hypot(hipMid.x - shMid.x, hipMid.y - shMid.y);
+      const shAngle = Math.atan2(shVec.y, shVec.x);
+
+      const activeItem = CATALOG_2D.find(g => g.id === state.selected2DId) || CATALOG_2D[0];
+      const isLongSleeve = activeItem.longSleeve && state.selected2DId !== 'custom';
+
+      const halfW = (shWidth * 0.56) * cal.scale * cal.shoulderWidth;
+      const hipHalfW = (Math.hypot(rightHip.x - leftHip.x, rightHip.y - leftHip.y) * 0.56) * cal.scale * cal.shoulderWidth;
+      const len = (torsoH * 1.10) * cal.scale * cal.length;
+      const topLift = shWidth * 0.15 * cal.scale;
+
+      const ux = Math.cos(shAngle), uy = Math.sin(shAngle);
+      const vx = -uy, vy = ux;
+      const zDiff = (rightSh.z - leftSh.z);
+      const perspL = 1 + zDiff * 0.42, perspR = 1 - zDiff * 0.42;
+
+      const TL = { x: shMid.x - ux * halfW * perspL - vx * topLift, y: shMid.y - uy * halfW * perspL - vy * topLift };
+      const TR = { x: shMid.x + ux * halfW * perspR - vx * topLift, y: shMid.y + uy * halfW * perspR - vy * topLift };
+      const BL = { x: hipMid.x - ux * Math.max(halfW * 0.84, hipHalfW) * perspL + vx * (len - torsoH), y: hipMid.y - uy * Math.max(halfW * 0.84, hipHalfW) * perspL + vy * (len - torsoH) };
+      const BR = { x: hipMid.x + ux * Math.max(halfW * 0.84, hipHalfW) * perspR + vx * (len - torsoH), y: hipMid.y + uy * Math.max(halfW * 0.84, hipHalfW) * perspR + vy * (len - torsoH) };
+
+      const drawSleeveSegment = (pA, pB, wStart, wEnd, uCenter) => {
+        const dx = pB.x - pA.x, dy = pB.y - pA.y, segLen = Math.hypot(dx, dy);
+        if (segLen < 8) return;
+        const ax = dx / segLen, ay = dy / segLen, pxVec = -ay, pyVec = ax;
+        const s0 = { x: pA.x - pxVec * wStart * 0.5, y: pA.y - pyVec * wStart * 0.5 };
+        const s1 = { x: pA.x + pxVec * wStart * 0.5, y: pA.y + pyVec * wStart * 0.5 };
+        const e0 = { x: pB.x - pxVec * wEnd * 0.5, y: pB.y - pyVec * wEnd * 0.5 };
+        const e1 = { x: pB.x + pxVec * wEnd * 0.5, y: pB.y + pyVec * wEnd * 0.5 };
+        drawTexturedQuad(g2dCtx, tex, s0, s1, e1, e0,
+          { u: (uCenter - 0.03) * tw, v: 0.25 * th }, { u: (uCenter + 0.03) * tw, v: 0.25 * th },
+          { u: (uCenter + 0.03) * tw, v: 0.42 * th }, { u: (uCenter - 0.03) * tw, v: 0.42 * th }
+        );
+      };
+
+      const drawArticulatedArm = (shPt, elPt, wrPt, uCenter) => {
+        const dx = elPt.x - shPt.x, dy = elPt.y - shPt.y;
+        if (Math.hypot(dx, dy) < 12) return;
+        const wUpper = shWidth * 0.24 * cal.scale, wElbow = shWidth * 0.20 * cal.scale, wWrist = shWidth * 0.16 * cal.scale;
+        if (isLongSleeve) {
+          drawSleeveSegment(shPt, elPt, wUpper, wElbow, uCenter);
+          const cuffPt = { x: elPt.x + (wrPt.x - elPt.x) * 0.88, y: elPt.y + (wrPt.y - elPt.y) * 0.88 };
+          drawSleeveSegment(elPt, cuffPt, wElbow, wWrist, uCenter);
+        } else {
+          drawSleeveSegment(shPt, { x: shPt.x + dx * 0.58, y: shPt.y + dy * 0.58 }, wUpper, wElbow, uCenter);
+        }
+      };
+
+      drawArticulatedArm(leftSh, leftEl, leftWr, 0.34);
+      drawArticulatedArm(rightSh, rightEl, rightWr, 0.66);
+
+      const cols = 8, rows = 8;
+      const uMin = 122 / 512, uMax = 390 / 512, vMin = 52 / 560, vMax = 524 / 560;
+      const drapeAmp = shWidth * 0.025 * cal.drapeIntensity;
+      const twistFactor = Math.sin(shAngle * 2.5) + zDiff * 1.8;
+
+      const gridPts = [], gridUVs = [];
+      for (let r = 0; r <= rows; r++) {
+        const ty = r / rows;
+        gridPts[r] = []; gridUVs[r] = [];
+        for (let c = 0; c <= cols; c++) {
+          const tx = c / cols;
+          const waistCurve = 1.0 - Math.sin(ty * Math.PI) * 0.045;
+          const topX = TL.x + (TR.x - TL.x) * tx, topY = TL.y + (TR.y - TL.y) * tx;
+          const botX = BL.x + (BR.x - BL.x) * tx, botY = BL.y + (BR.y - BL.y) * tx;
+          let gx = topX + (botX - topX) * ty, gy = topY + (botY - topY) * ty;
+          const midLineX = (TL.x + TR.x) / 2 + (((BL.x + BR.x) / 2) - ((TL.x + TR.x) / 2)) * ty;
+          gx = midLineX + (gx - midLineX) * waistCurve;
+
+          if (r === 0) {
+            const distCenter = Math.abs(tx - 0.5) * 2;
+            const shoulderSlope = Math.pow(distCenter, 1.8) * topLift * 0.42;
+            const neckDip = cal.collarCutout ? Math.max(0, 1 - Math.pow(distCenter / 0.36, 2)) * (shWidth * 0.11 * cal.scale) : 0;
+            gx += vx * (shoulderSlope + neckDip);
+            gy += vy * (shoulderSlope + neckDip);
+          }
+
+          const wave = Math.sin(tx * Math.PI * 3 + ty * 2.5 + twistFactor * 2) * drapeAmp * Math.sin(ty * Math.PI);
+          gx += vx * wave * 0.35; gy += vy * wave;
+          gridPts[r][c] = { x: gx, y: gy };
+          gridUVs[r][c] = { u: (uMin + (uMax - uMin) * tx) * tw, v: (vMin + (vMax - vMin) * ty) * th };
+        }
+      }
+
+      g2dCtx.save();
+      g2dCtx.shadowColor = 'rgba(0, 0, 0, 0.35)'; g2dCtx.shadowBlur = 10; g2dCtx.shadowOffsetY = 4;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          drawTexturedQuad(g2dCtx, tex,
+            gridPts[r][c], gridPts[r][c + 1], gridPts[r + 1][c + 1], gridPts[r + 1][c],
+            gridUVs[r][c], gridUVs[r][c + 1], gridUVs[r + 1][c + 1], gridUVs[r + 1][c]
+          );
+        }
+      }
+      g2dCtx.restore();
+
+      g2dCtx.save();
+      g2dCtx.globalCompositeOperation = 'source-atop';
+
+      const cylGrad = g2dCtx.createLinearGradient(TL.x, TL.y, TR.x, TR.y);
+      cylGrad.addColorStop(0, 'rgba(0,0,0,0.28)');
+      cylGrad.addColorStop(0.25, 'rgba(255,255,255,0.06)');
+      cylGrad.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+      cylGrad.addColorStop(0.75, 'rgba(255,255,255,0.04)');
+      cylGrad.addColorStop(1, 'rgba(0,0,0,0.32)');
+      g2dCtx.fillStyle = cylGrad;
+      g2dCtx.fillRect(0, 0, W, H);
+
+      if (cal.drapeIntensity > 0.05) {
+        const foldAlpha = 0.16 * cal.drapeIntensity;
+        for (let f = 0; f < 3; f++) {
+          const fx = TL.x + (TR.x - TL.x) * (0.28 + f * 0.22), fy = TL.y + (TR.y - TL.y) * (0.28 + f * 0.22);
+          const fGrad = g2dCtx.createLinearGradient(fx, fy, fx + shWidth * 0.14, fy + torsoH * 0.75);
+          fGrad.addColorStop(0, 'rgba(0,0,0,0)'); fGrad.addColorStop(0.5, `rgba(0,0,0,${foldAlpha})`); fGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          g2dCtx.fillStyle = fGrad; g2dCtx.fillRect(0, 0, W, H);
+        }
+      }
+
+      if (cal.aoIntensity > 0.05) {
+        const aoA = 0.36 * cal.aoIntensity;
+        const collarAO = g2dCtx.createRadialGradient(shMid.x, shMid.y, 4, shMid.x, shMid.y, shWidth * 0.35);
+        collarAO.addColorStop(0, `rgba(0,0,0,${aoA})`); collarAO.addColorStop(1, 'rgba(0,0,0,0)');
+        g2dCtx.fillStyle = collarAO; g2dCtx.fillRect(0, 0, W, H);
+      }
+
+      if (cal.autoLight) {
+        const al = state.ambientLight;
+        const br = 0.55 + al.brightness * 0.45;
+        const tintAlpha = Math.min(0.45, Math.max(0.08, 1 - br));
+        g2dCtx.fillStyle = `rgba(${Math.round(al.r * 0.35)}, ${Math.round(al.g * 0.35)}, ${Math.round(al.b * 0.35)}, ${tintAlpha.toFixed(3)})`;
+        g2dCtx.fillRect(0, 0, W, H);
+      }
+
+      g2dCtx.restore();
+    }
+
+    // =========================================================================
+    // 7. MODE 3D (THREE.JS TRANSPARENT WEBGL + GLB)
+    // =========================================================================
+    let threeRenderer = null, threeScene = null, threeCamera = null, threeLightKey = null, threeLightFill = null, garment3DRoot = null;
+    let procedural3DParts = { torso: null, leftSleeve: null, rightSleeve: null, material: null };
+    let customGLBModel = null, gltfLoader = null;
+
+    async function initThreeJS() {
+      try {
+        THREE = await import('three');
+        const loaderMod = await import('three/addons/loaders/GLTFLoader.js');
+        GLTFLoader = loaderMod.GLTFLoader;
+        gltfLoader = new GLTFLoader();
+      } catch (err) { return; }
+
+      threeRenderer = new THREE.WebGLRenderer({ canvas: el.three3DCanvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      threeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.PerspectiveCamera(45, 4 / 3, 0.1, 100);
+      threeCamera.position.set(0, 0, 4.2);
+
+      threeLightFill = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9);
+      threeScene.add(threeLightFill);
+      threeLightKey = new THREE.DirectionalLight(0xfff8f0, 1.6);
+      threeLightKey.position.set(1.5, 2.5, 3.0);
+      threeScene.add(threeLightKey);
+      garment3DRoot = new THREE.Group();
+      threeScene.add(garment3DRoot);
+      buildProcedural3DGarment('3d-tee');
+    }
+
+    function buildProcedural3DGarment(id) {
+      if (!THREE || !garment3DRoot) return;
+      while (garment3DRoot.children.length > 0) garment3DRoot.remove(garment3DRoot.children[0]);
+      customGLBModel = null;
+      if (!id) return;
+      const item = CATALOG_3D.find(x => x.id === id) || CATALOG_3D[0];
+      const colorHex = state.tintColor || item.color;
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(colorHex),
+        roughness: item.type === 'jacket' ? 0.55 : 0.82,
+        metalness: item.type === 'jacket' ? 0.12 : 0.02,
+        side: THREE.DoubleSide
+      });
+
+      const torsoGeo = new THREE.CylinderGeometry(0.46, 0.40, 1.15, 28, 18, true);
+      const pos = torsoGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setZ(i, pos.getZ(i) * 0.56);
+        if (pos.getY(i) > 0.25) pos.setX(i, pos.getX(i) * (1 + (pos.getY(i) - 0.25) * 0.45));
+      }
+      torsoGeo.computeVertexNormals();
+      const torsoMesh = new THREE.Mesh(torsoGeo, mat);
+
+      const sleeveLen = item.type === 'tee' ? 0.42 : 0.62;
+      const makeSleeve = (side) => {
+        const grp = new THREE.Group();
+        grp.position.set(side * 0.50, 0.45, 0);
+        const geo = new THREE.CylinderGeometry(0.15, 0.12, sleeveLen, 18, 6);
+        geo.translate(0, -sleeveLen / 2, 0);
+        grp.add(new THREE.Mesh(geo, mat));
+        return grp;
+      };
+      const leftSleeve = makeSleeve(-1), rightSleeve = makeSleeve(1);
+      garment3DRoot.add(torsoMesh, leftSleeve, rightSleeve);
+      procedural3DParts = { torso: torsoMesh, leftSleeve, rightSleeve, material: mat };
+    }
+
+    function render3DMode(lm, W, H) {
+      if (!threeRenderer || !lm) return;
+      const dpr = threeRenderer.getPixelRatio();
+      if (el.three3DCanvas.width !== Math.round(W * dpr) || el.three3DCanvas.height !== Math.round(H * dpr)) {
+        threeRenderer.setSize(W, H, false);
+        threeCamera.aspect = W / H;
+        threeCamera.updateProjectionMatrix();
+      }
+      const cal = state.calibration;
+      const shL = lm[11], shR = lm[12], hipL = lm[23], hipR = lm[24];
+      const leftSh = shR.x < shL.x ? shR : shL, rightSh = shR.x < shL.x ? shL : shR;
+      const centerX = ((leftSh.x + rightSh.x) / 2 + (hipL.x + hipR.x) / 2) / 2 + cal.offsetX / W;
+      const centerY = ((leftSh.y + rightSh.y) / 2 + (hipL.y + hipR.y) / 2) / 2 + cal.offsetY / H;
+
+      const vFOV = THREE.MathUtils.degToRad(threeCamera.fov);
+      const visH = 2 * Math.tan(vFOV / 2) * threeCamera.position.z, visW = visH * threeCamera.aspect;
+      garment3DRoot.position.set((centerX - 0.5) * visW, -(centerY - 0.5) * visH, 0);
+
+      const shDist = Math.hypot((rightSh.x - leftSh.x) * visW, (rightSh.y - leftSh.y) * visH);
+      const baseScale = (shDist / 0.96) * cal.scale;
+      garment3DRoot.scale.set(baseScale * cal.shoulderWidth, baseScale * cal.length, baseScale);
+
+      const roll = -Math.atan2((rightSh.y - leftSh.y) * visH, (rightSh.x - leftSh.x) * visW);
+      garment3DRoot.rotation.set(0.05, (rightSh.z - leftSh.z) * 1.4, roll);
+
+      if (!customGLBModel && procedural3DParts.leftSleeve && procedural3DParts.rightSleeve) {
+        const lEl = shR.x < shL.x ? lm[14] : lm[13], rEl = shR.x < shL.x ? lm[13] : lm[14];
+        procedural3DParts.leftSleeve.rotation.z = -(Math.atan2(lEl.y - leftSh.y, lEl.x - leftSh.x) - Math.PI / 2) * 0.85;
+        procedural3DParts.rightSleeve.rotation.z = -(Math.atan2(rEl.y - rightSh.y, rEl.x - rightSh.x) - Math.PI / 2) * 0.85;
+      }
+      if (cal.autoLight) {
+        const al = state.ambientLight;
+        threeLightKey.color.setRGB(al.r / 255, al.g / 255, al.b / 255);
+        threeLightKey.intensity = 0.7 + al.brightness * 1.4;
+      }
+      threeRenderer.render(threeScene, threeCamera);
+    }
+
+    // =========================================================================
+    // 8. FOREGROUND ARM OCCLUSION & LIGHTING ESTIMATION
+    // =========================================================================
+    function renderOcclusionAndHUD(lm, W, H) {
+      ovlCtx.clearRect(0, 0, W, H);
+      if (!lm) return;
+
+      if (state.calibration.armOcclusion) {
+        const shMidZ = ((lm[11].z || 0) + (lm[12].z || 0)) / 2;
+        const checkArm = (elIdx, wrIdx) => {
+          const elPt = lm[elIdx], wr = lm[wrIdx];
+          if ((wr.z || 0) < shMidZ - 0.08 || (elPt.z || 0) < shMidZ - 0.08) {
+            ovlCtx.save();
+            const p1 = { x: elPt.x * W, y: elPt.y * H }, p2 = { x: wr.x * W, y: wr.y * H };
+            const dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.hypot(dx, dy) || 1;
+            const nx = (-dy / len) * (W * 0.032), ny = (dx / len) * (W * 0.032);
+            ovlCtx.beginPath();
+            ovlCtx.moveTo(p1.x + nx, p1.y + ny);
+            ovlCtx.lineTo(p2.x + nx * 0.85, p2.y + ny * 0.85);
+            ovlCtx.arc(p2.x, p2.y, W * 0.032, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+            ovlCtx.lineTo(p1.x - nx, p1.y - ny);
+            ovlCtx.closePath(); ovlCtx.clip();
+            ovlCtx.drawImage(el.baseCanvas, 0, 0, W, H);
+            ovlCtx.restore();
+          }
+        };
+        checkArm(13, 15);
+        checkArm(14, 16);
+      }
+
+      if (state.showSkeleton) {
+        const connections = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
+        ovlCtx.strokeStyle = 'rgba(79, 70, 229, 0.85)'; ovlCtx.lineWidth = 2.5;
+        for (const [a, b] of connections) {
+          ovlCtx.beginPath(); ovlCtx.moveTo(lm[a].x * W, lm[a].y * H); ovlCtx.lineTo(lm[b].x * W, lm[b].y * H); ovlCtx.stroke();
+        }
+        for (let i = 0; i < lm.length; i++) {
+          ovlCtx.fillStyle = (i >= 11 && i <= 16) ? '#10B981' : '#FFFFFF';
+          ovlCtx.beginPath(); ovlCtx.arc(lm[i].x * W, lm[i].y * H, 4, 0, Math.PI * 2); ovlCtx.fill();
+        }
+      }
+    }
+
+    function estimateEnvironmentLighting() {
+      const W = el.baseCanvas.width, H = el.baseCanvas.height;
+      if (W < 10 || H < 10) return;
+      try {
+        let rSum = 0, gSum = 0, bSum = 0, count = 0;
+        const stepX = Math.floor(W / 8), stepY = Math.floor(H / 8);
+        const data = baseCtx.getImageData(0, 0, W, H).data;
+        for (let y = stepY; y < H - stepY; y += stepY) {
+          for (let x = stepX; x < W - stepX; x += stepX) {
+            const idx = (y * W + x) * 4;
+            rSum += data[idx]; gSum += data[idx + 1]; bSum += data[idx + 2]; count++;
+          }
+        }
+        if (count === 0) return;
+        const rAvg = rSum / count, gAvg = gSum / count, bAvg = bSum / count;
+        const lum = (0.299 * rAvg + 0.587 * gAvg + 0.114 * bAvg) / 255;
+        const tempK = Math.round(Math.min(8500, Math.max(2800, 5600 - (rAvg / Math.max(1, bAvg) - 1.0) * 2400)));
+        state.ambientLight = {
+          brightness: Math.min(1, Math.max(0.25, lum * 1.45)), tempK,
+          r: Math.min(255, Math.round(215 + (rAvg - bAvg) * 0.35)),
+          g: Math.min(255, Math.round(220 + (gAvg - bAvg) * 0.2)),
+          b: Math.min(255, Math.round(215 + (bAvg - rAvg) * 0.35))
+        };
+        el.lightTelemetry.textContent = `Cahaya ${Math.round(state.ambientLight.brightness * 100)}% · ${tempK}K`;
+      } catch (_) { }
+    }
+
+    // =========================================================================
+    // 9. MEDIAPIPE POSE & LOOP
+    // =========================================================================
+    const poseSmoother = new PoseLandmarkSmoother(33);
+    let mpPose = null;
+
+    async function initMediaPipePose() {
+      if (mpPose) return mpPose;
+      if (typeof window.Pose !== 'function') return null;
+      el.viewportBanner.classList.remove('hidden');
+      el.viewportBannerText.textContent = 'Memuat model AI MediaPipe Pose (33 Landmarks)...';
+      try {
+        mpPose = new window.Pose({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/${file}` });
+        mpPose.setOptions({ modelComplexity: 1, smoothLandmarks: true, enableSegmentation: true, smoothSegmentation: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+        mpPose.onResults((results) => {
+          state.poseBusy = false;
+          if (results.poseLandmarks) {
+            let lms = results.poseLandmarks;
+            if (state.sourceMode === 'webcam' && state.mirrorWebcam) lms = lms.map(p => ({ ...p, x: 1 - p.x }));
+            state.landmarks = poseSmoother.smooth(lms, performance.now());
+          }
+        });
+      } catch (err) { showToast('Gagal memuat MediaPipe Pose.', 'error'); }
+      finally { el.viewportBanner.classList.add('hidden'); }
+      return mpPose;
+    }
+
+    function syncCanvasSizes(W = 800, H = 600) {
+      for (const c of [el.baseCanvas, el.garment2DCanvas, el.overlayCanvas]) {
+        if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      }
+    }
+
+    function mainLoop(now) {
+      requestAnimationFrame(mainLoop);
+      state.frameCounter++;
+      if (now - state.lastFrameTime >= 500) {
+        state.fps = Math.round((state.frameCounter * 1000) / (now - state.lastFrameTime));
+        el.fpsCounter.textContent = state.fps;
+        state.frameCounter = 0; state.lastFrameTime = now;
+      }
+      const W = 800, H = 600;
+      syncCanvasSizes(W, H);
+
+      if (state.sourceMode === 'mannequin') {
+        state.landmarks = poseSmoother.smooth(generateMannequinPose(now / 1000, state.mannequinPose), now);
+        drawStudioMannequin(baseCtx, W, H, state.landmarks);
+      } else if (state.sourceMode === 'webcam' && el.webcamVideo.readyState >= 2) {
+        baseCtx.save();
+        if (state.mirrorWebcam) { baseCtx.translate(W, 0); baseCtx.scale(-1, 1); }
+        baseCtx.drawImage(el.webcamVideo, 0, 0, W, H);
+        baseCtx.restore();
+        if (mpPose && !state.poseBusy) {
+          state.poseBusy = true;
+          mpPose.send({ image: el.webcamVideo }).catch(() => { state.poseBusy = false; });
+        }
+      } else if (state.sourceMode === 'photo' && state.uploadedPhotoImg) {
+        baseCtx.fillStyle = '#0F1521'; baseCtx.fillRect(0, 0, W, H);
+        const img = state.uploadedPhotoImg, scale = Math.min(W / img.width, H / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        baseCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      }
+
+      if (state.frameCounter % 15 === 0) estimateEnvironmentLighting();
+      if (state.renderMode === '2d') render2DMode(state.landmarks, W, H);
+      else { g2dCtx.clearRect(0, 0, W, H); render3DMode(state.landmarks, W, H); }
+      renderOcclusionAndHUD(state.landmarks, W, H);
+    }
+
+    // =========================================================================
+    // 10. UI, DRAG-AND-DROP WARDROBE & ACTIVE OUTFIT BAR
+    // =========================================================================
+    function updateActiveOutfitBar() {
+      if (state.renderMode === '2d') {
+        if (!state.selected2DId) {
+          el.activeThumbWrap.innerHTML = '<span class="text-xs text-slate-400">—</span>';
+          el.activeGarmentName.textContent = 'Tidak ada baju';
+          el.activeGarmentStatus.textContent = 'Kosong';
+          el.activeGarmentStatus.className = 'text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full';
+          return;
+        }
+        const tex = getActive2DTexture();
+        const item = CATALOG_2D.find(g => g.id === state.selected2DId);
+        el.activeThumbWrap.innerHTML = tex ? `<img src="${tex.toDataURL()}" alt="Baju aktif" class="h-8 w-auto object-contain" />` : '';
+        el.activeGarmentName.textContent = item ? item.name : 'Desain Kustom 2D';
+        el.activeGarmentStatus.textContent = 'Dipakai';
+        el.activeGarmentStatus.className = 'text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full';
+      } else {
+        const item = CATALOG_3D.find(g => g.id === state.selected3DId);
+        el.activeThumbWrap.innerHTML = `<span class="w-4 h-4 rounded" style="background:${state.tintColor || (item ? item.color : '#4F46E5')}"></span>`;
+        el.activeGarmentName.textContent = customGLBModel ? 'Model 3D Kustom' : (item ? item.name : '3D Outfit');
+        el.activeGarmentStatus.textContent = 'Mode 3D';
+        el.activeGarmentStatus.className = 'text-[11px] font-medium text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-full';
+      }
+    }
+
+    function selectGarment2D(id, withPulse = true) {
+      state.selected2DId = id;
+      state.tintColor = null;
+      if (withPulse) triggerAIFittingPulse();
+      renderCatalogs();
+      updateActiveOutfitBar();
+    }
+
+    function renderCatalogs() {
+      el.catalog2DGrid.innerHTML = '';
+      for (const item of CATALOG_2D) {
+        const active = state.selected2DId === item.id;
+        const card = document.createElement('div');
+        card.draggable = true;
+        card.dataset.garmentId = item.id;
+        card.className = `cursor-grab active:cursor-grabbing p-2.5 rounded-xl border transition flex flex-col items-center gap-1.5 ${active ? 'bg-indigo-50/70 border-indigo-500 ring-2 ring-indigo-500/20' : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-sm'
+          }`;
+        const thumb = createProceduralGarmentCanvas(item);
+        card.innerHTML = `
+          <div class="w-full h-20 rounded-lg bg-slate-50 flex items-center justify-center overflow-hidden pointer-events-none">
+            <img src="${thumb.toDataURL()}" alt="${item.name}" class="h-16 w-auto object-contain" />
+          </div>
+          <span class="text-xs font-semibold text-slate-800 pointer-events-none">${item.name}</span>
+        `;
+        card.addEventListener('click', () => selectGarment2D(item.id, true));
+        card.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', item.id);
+          e.dataTransfer.effectAllowed = 'copy';
+        });
+        el.catalog2DGrid.appendChild(card);
+      }
+
+      el.catalog3DGrid.innerHTML = '';
+      for (const item of CATALOG_3D) {
+        const active = state.selected3DId === item.id && !customGLBModel;
+        const btn = document.createElement('button');
+        btn.className = `p-3 rounded-xl border text-left transition flex items-center gap-3 ${active ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200 hover:border-slate-300'
+          }`;
+        btn.innerHTML = `
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:${item.color}22; border:1px solid ${item.color}66">
+            <span class="w-3.5 h-3.5 rounded-sm" style="background:${item.color}"></span>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-900">${item.name}</div>
+            <div class="text-[10px] text-slate-500">${item.tag}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          state.selected3DId = item.id; state.tintColor = null;
+          buildProcedural3DGarment(item.id);
+          triggerAIFittingPulse();
+          renderCatalogs(); updateActiveOutfitBar();
+        });
+        el.catalog3DGrid.appendChild(btn);
+      }
+      updateActiveOutfitBar();
+    }
+
+    // Drag & Drop onto Live Viewport
+    el.dropZoneViewport.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      el.dropZoneViewport.classList.add('drop-active');
+      el.dragOverlayHint.classList.remove('hidden');
+    });
+    el.dropZoneViewport.addEventListener('dragleave', () => {
+      el.dropZoneViewport.classList.remove('drop-active');
+      el.dragOverlayHint.classList.add('hidden');
+    });
+    el.dropZoneViewport.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropZoneViewport.classList.remove('drop-active');
+      el.dragOverlayHint.classList.add('hidden');
+      const id = e.dataTransfer.getData('text/plain');
+      if (id && CATALOG_2D.some(g => g.id === id)) {
+        setRenderMode('2d');
+        selectGarment2D(id, true);
+        const item = CATALOG_2D.find(g => g.id === id);
+        showToast(`${item.name} dipasangkan ke badanmu!`, 'success');
+      }
+    });
+
+    function renderSwatches() {
+      el.swatchContainer.innerHTML = '';
+      for (const sw of COLOR_SWATCHES) {
+        const b = document.createElement('button');
+        b.title = sw.name;
+        b.className = `w-5 h-5 rounded-full border-2 transition ${state.tintColor === sw.hex ? 'border-slate-900 scale-110' : 'border-slate-200 hover:scale-105'}`;
+        b.style.backgroundColor = sw.hex;
+        b.addEventListener('click', () => {
+          state.tintColor = sw.hex;
+          if (state.renderMode === '3d' && !customGLBModel) buildProcedural3DGarment(state.selected3DId);
+          renderSwatches(); updateActiveOutfitBar();
+        });
+        el.swatchContainer.appendChild(b);
+      }
+    }
+
+    function stopWebcam() {
+      if (state.webcamStream) { state.webcamStream.getTracks().forEach(t => t.stop()); state.webcamStream = null; }
+      el.webcamVideo.srcObject = null;
+    }
+
+    function updateSourceButtons(activeMode) {
+      const map = { mannequin: el.btnSourceMannequin, webcam: el.btnSourceWebcam, photo: el.btnSourcePhoto };
+      Object.entries(map).forEach(([m, btn]) => {
+        btn.className = m === activeMode
+          ? 'source-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm'
+          : 'source-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900';
+      });
+      el.mannequinControlsBar.classList.toggle('hidden', activeMode !== 'mannequin');
+    }
+
+    async function switchToMannequin() {
+      stopWebcam(); state.sourceMode = 'mannequin'; poseSmoother.reset(); updateSourceButtons('mannequin');
+      el.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+      el.statusText.textContent = 'Manekin Studio';
+    }
+
+    async function switchToWebcam() {
+      if (!navigator.mediaDevices?.getUserMedia) { showToast('Browser tidak mendukung kamera WebRTC.', 'error'); return; }
+      el.viewportBanner.classList.remove('hidden');
+      el.viewportBannerText.textContent = 'Mengakses kamera & memuat MediaPipe Pose...';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
+        state.webcamStream = stream; el.webcamVideo.srcObject = stream; await el.webcamVideo.play();
+        await initMediaPipePose();
+        state.sourceMode = 'webcam'; poseSmoother.reset(); updateSourceButtons('webcam');
+        el.statusDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
+        el.statusText.textContent = 'Kamera Langsung';
+        showToast('Kamera aktif! Seret baju ke badanmu.', 'success');
+      } catch (err) {
+        el.viewportBanner.classList.add('hidden');
+        showToast('Izin kamera ditolak atau kamera tidak tersedia.', 'warn');
+        switchToMannequin();
+      }
+    }
+
+    async function handlePhotoUpload(file) {
+      if (!file) return;
+      stopWebcam();
+      const img = new Image();
+      img.onload = async () => {
+        state.uploadedPhotoImg = img; state.sourceMode = 'photo'; poseSmoother.reset(); updateSourceButtons('photo');
+        el.statusDot.className = 'w-2 h-2 rounded-full bg-indigo-500'; el.statusText.textContent = 'Foto Pengguna';
+        const pose = await initMediaPipePose();
+        state.landmarks = generateMannequinPose(0, 'natural');
+        if (pose) {
+          const tempC = document.createElement('canvas'); tempC.width = 800; tempC.height = 600;
+          const tCtx = tempC.getContext('2d'), sc = Math.min(800 / img.width, 600 / img.height);
+          tCtx.drawImage(img, (800 - img.width * sc) / 2, (600 - img.height * sc) / 2, img.width * sc, img.height * sc);
+          await pose.send({ image: tempC });
+        }
+        showToast('Foto berhasil dimuat!', 'success');
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function setRenderMode(mode) {
+      state.renderMode = mode;
+      if (mode === '2d') {
+        el.btnMode2D.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm';
+        el.btnMode3D.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        el.garment2DCanvas.classList.remove('hidden'); el.three3DCanvas.classList.add('hidden');
+        el.catalog2DSection.classList.remove('hidden'); el.catalog3DSection.classList.add('hidden');
+        el.catalogTitle.textContent = 'Koleksi Baju (2D)';
+      } else {
+        el.btnMode3D.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-violet-600 text-white shadow-sm';
+        el.btnMode2D.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        el.garment2DCanvas.classList.add('hidden'); el.three3DCanvas.classList.remove('hidden');
+        el.catalog2DSection.classList.add('hidden'); el.catalog3DSection.classList.remove('hidden'); el.catalog3DSection.classList.add('flex');
+        el.catalogTitle.textContent = 'Model 3D (Three.js)';
+      }
+      updateActiveOutfitBar();
+    }
+
+    el.btnSourceMannequin.addEventListener('click', switchToMannequin);
+    el.btnSourceWebcam.addEventListener('click', switchToWebcam);
+    el.btnQuickCamera.addEventListener('click', switchToWebcam);
+    el.btnSourcePhoto.addEventListener('click', () => el.photoUploadInput.click());
+    el.photoUploadInput.addEventListener('change', (e) => handlePhotoUpload(e.target.files[0]));
+    el.btnMode2D.addEventListener('click', () => setRenderMode('2d'));
+    el.btnMode3D.addEventListener('click', () => setRenderMode('3d'));
+
+    el.btnToggleCalibration.addEventListener('click', () => {
+      el.calibrationDrawer.classList.toggle('hidden');
+    });
+
+    el.btnToggleSkeleton.addEventListener('click', () => {
+      state.showSkeleton = !state.showSkeleton;
+      el.btnToggleSkeleton.classList.toggle('bg-indigo-600', state.showSkeleton);
+      el.btnToggleSkeleton.classList.toggle('text-white', state.showSkeleton);
+    });
+
+    el.btnMirror.addEventListener('click', () => {
+      state.mirrorWebcam = !state.mirrorWebcam;
+      showToast(state.mirrorWebcam ? 'Kamera dicerminkan' : 'Kamera mode normal');
+    });
+
+    el.btnRemoveOutfit.addEventListener('click', () => {
+      state.selected2DId = null;
+      renderCatalogs();
+      updateActiveOutfitBar();
+    });
+
+    el.btnExportPNG.addEventListener('click', () => {
+      const W = el.baseCanvas.width, H = el.baseCanvas.height;
+      const out = document.createElement('canvas'); out.width = W; out.height = H;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(el.baseCanvas, 0, 0, W, H);
+      ctx.drawImage(state.renderMode === '2d' ? el.garment2DCanvas : el.three3DCanvas, 0, 0, W, H);
+      ctx.drawImage(el.overlayCanvas, 0, 0, W, H);
+      const link = document.createElement('a');
+      link.download = `cobain-tryon-${Date.now()}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Hasil try-on diekspor ke PNG!', 'success');
+    });
+
+    document.querySelectorAll('.pose-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mannequinPose = btn.dataset.pose;
+        document.querySelectorAll('.pose-preset-btn').forEach(b => {
+          b.className = b === btn
+            ? 'pose-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white whitespace-nowrap'
+            : 'pose-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap';
+        });
+      });
+    });
+
+    el.custom2DUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        custom2DRawImage = img; garment2DCache.clear();
+        setRenderMode('2d'); selectGarment2D('custom', true);
+        showToast('Desain 2D kustom diterapkan!', 'success');
+      };
+      img.src = URL.createObjectURL(file);
+    });
+    el.chkAutoRemoveBg.addEventListener('change', (e) => { state.calibration.autoRemoveBg = e.target.checked; garment2DCache.clear(); });
+    el.sliderBgThreshold.addEventListener('input', (e) => { state.calibration.bgThreshold = Number(e.target.value); el.bgThresholdVal.textContent = e.target.value; garment2DCache.clear(); });
+
+    el.custom3DUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file || !gltfLoader) return;
+      gltfLoader.load(URL.createObjectURL(file), (gltf) => {
+        while (garment3DRoot.children.length > 0) garment3DRoot.remove(garment3DRoot.children[0]);
+        const model = gltf.scene, box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+        const normScale = 1.25 / (Math.max(size.x, size.y, size.z) || 1);
+        model.scale.setScalar(normScale); model.position.sub(center.multiplyScalar(normScale));
+        customGLBModel = model; garment3DRoot.add(model);
+        setRenderMode('3d'); renderCatalogs();
+        el.custom3DStatus.textContent = `Aktif: ${file.name}`;
+        showToast(`Model 3D ${file.name} dimuat!`, 'success');
+      });
+    });
+
+    el.btnResetTint.addEventListener('click', () => {
+      state.tintColor = null;
+      if (state.renderMode === '3d' && !customGLBModel) buildProcedural3DGarment(state.selected3DId);
+      renderSwatches(); updateActiveOutfitBar();
+    });
+
+    el.sliderScale.addEventListener('input', (e) => { state.calibration.scale = Number(e.target.value); el.valScale.textContent = `${state.calibration.scale.toFixed(2)}x`; });
+    el.sliderShoulderWidth.addEventListener('input', (e) => { state.calibration.shoulderWidth = Number(e.target.value); el.valShoulderWidth.textContent = `${state.calibration.shoulderWidth.toFixed(2)}x`; });
+    el.sliderLength.addEventListener('input', (e) => { state.calibration.length = Number(e.target.value); el.valLength.textContent = `${state.calibration.length.toFixed(2)}x`; });
+    el.sliderOffsetY.addEventListener('input', (e) => { state.calibration.offsetY = Number(e.target.value); el.valOffsetY.textContent = `${e.target.value}`; });
+    el.sliderDrape.addEventListener('input', (e) => { state.calibration.drapeIntensity = Number(e.target.value) / 100; el.valDrape.textContent = `${e.target.value}%`; });
+    el.sliderSmooth.addEventListener('input', (e) => { state.calibration.minCutoff = Number(e.target.value); poseSmoother.setMinCutoff(state.calibration.minCutoff); el.valSmooth.textContent = state.calibration.minCutoff.toFixed(1); });
+    el.chkAutoLight.addEventListener('change', (e) => { state.calibration.autoLight = e.target.checked; });
+    el.chkOcclusion.addEventListener('change', (e) => { state.calibration.armOcclusion = e.target.checked; });
+    el.chkCollarCut.addEventListener('change', (e) => { state.calibration.collarCutout = e.target.checked; });
+
+    el.btnResetCalibration.addEventListener('click', () => {
+      Object.assign(state.calibration, { scale: 1.0, shoulderWidth: 1.0, length: 1.0, offsetY: 0, drapeIntensity: 0.75, minCutoff: 1.2, autoLight: true, armOcclusion: true, collarCutout: true });
+      el.sliderScale.value = 1.0; el.valScale.textContent = '1.00x';
+      el.sliderShoulderWidth.value = 1.0; el.valShoulderWidth.textContent = '1.00x';
+      el.sliderLength.value = 1.0; el.valLength.textContent = '1.00x';
+      el.sliderOffsetY.value = 0; el.valOffsetY.textContent = '0';
+      el.sliderDrape.value = 75; el.valDrape.textContent = '75%';
+      el.sliderSmooth.value = 1.2; el.valSmooth.textContent = '1.2';
+      el.chkAutoLight.checked = true; el.chkOcclusion.checked = true; el.chkCollarCut.checked = true;
+      poseSmoother.setMinCutoff(1.2);
+      showToast('Kalibrasi direset.');
+    });
+
+    if (window.lucide) window.lucide.createIcons();
+    renderCatalogs();
+    renderSwatches();
+    mainLoop(performance.now());
+    initThreeJS();
+  </script>
+</body>
+
+</html>

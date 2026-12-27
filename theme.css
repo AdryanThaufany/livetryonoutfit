@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+/* Dasar */
+html body {
+    font-family: 'Montserrat', system-ui, sans-serif !important;
+    color: #fff !important;
+    background: radial-gradient(circle at 65% 30%, #60655d, #2c302b 55%, #191c19) fixed !important
+}
+
+html body header {
+    background: transparent !important;
+    border: 0 !important;
+    backdrop-filter: blur(14px)
+}
+
+html body h1 {
+    font-size: clamp(32px, 5vw, 56px) !important;
+    line-height: 1.08 !important;
+    font-weight: 800 !important;
+    color: #fff !important;
+    margin-bottom: 10px
+}
+
+/* Teks dan panel */
+html body [class*="text-slate-"],
+html body [class*="text-indigo-"] {
+    color: #e3e6e0 !important
+}
+
+html body .bg-white,
+html body [class*="bg-white/"],
+html body .bg-slate-100,
+html body .bg-slate-50,
+html body .bg-amber-50 {
+    background-color: rgba(255, 255, 255, .07) !important;
+    border-color: rgba(255, 255, 255, .18) !important
+}
+
+/* Tombol aktif: putih. Kelasnya diatur JavaScript, jadi status tetap ikut */
+html body .source-btn.bg-white,
+html body .pose-preset-btn.bg-slate-900,
+html body #btnMode2D.bg-slate-900,
+html body #btnMode3D.bg-violet-600,
+html body #btnExportPNG,
+html body #btnQuickCamera {
+    background: #fff !important;
+    border-radius: 99px
+}
+
+html body .source-btn.bg-white *,
+html body .source-btn.bg-white,
+html body .pose-preset-btn.bg-slate-900,
+html body #btnMode2D.bg-slate-900,
+html body #btnMode3D.bg-violet-600,
+html body #btnExportPNG,
+html body #btnExportPNG *,
+html body #btnQuickCamera,
+html body #btnQuickCamera * {
+    color: #191c19 !important
+}
+
+html body #btnToggleSkeleton.bg-indigo-600 {
+    background: #4f46e5 !important
+}
+
+html body button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px
+}
+
+/* Tata letak: panggung besar di atas, koleksi baju bisa digeser di bawah */
+html body main>.grid {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch
+}
+
+html body main>.grid>section {
+    order: 1 !important;
+    min-width: 0
+}
+
+html body main>.grid>aside {
+    order: 2 !important;
+    min-width: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important
+}
+
+html body #dropZoneViewport {
+    width: 100%;
+    max-width: calc(74vh * 1.6);
+    margin: 0 auto;
+    background: #222621 !important;
+    border: 0 !important;
+    border-radius: 28px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .4) !important
+}
+
+/* Latar manekin diselaraskan. Kamera dan foto tidak difilter */
+html body #dropZoneViewport:has(#mannequinControlsBar:not(.hidden)) #baseCanvas {
+    filter: grayscale(1) sepia(.3) hue-rotate(50deg)
+}
+
+/* Carousel baju */
+html body #catalog2DGrid,
+html body #catalog3DGrid {
+    display: flex !important;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 14px 4px
+}
+
+html body #catalog2DGrid>* {
+    flex: 0 0 170px;
+    scroll-snap-align: center;
+    border-radius: 24px;
+    transition: transform .25s
+}
+
+html body #catalog3DGrid>* {
+    flex: 0 0 250px;
+    scroll-snap-align: center;
+    background: rgba(255, 255, 255, .07) !important;
+    border-color: rgba(255, 255, 255, .18) !important
+}
+
+html body #catalog2DGrid>.ring-2,
+html body #catalog3DGrid>.bg-violet-50 {
+    background: rgba(255, 255, 255, .18) !important;
+    border-color: #fff !important;
+    transform: translateY(-8px)
+}
+
+html body #catalog2DGrid>* .bg-slate-50 {
+    height: 120px;
+    border-radius: 18px;
+    background: radial-gradient(circle, #d9dcd5, #8b9086) !important
+}
+
+html body #catalog2DGrid img {
+    height: 100px !important;
+    filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .4))
+}
+
+html body ::-webkit-scrollbar-track {
+    background: transparent
+}
+
+@media (prefers-reduced-motion:reduce) {
+    html body #catalog2DGrid>* {
+        transition: none
+    }
+}
